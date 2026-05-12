@@ -45,7 +45,7 @@ def load_data(train_path="train.txt"):
         test_data
     )
 
-# PNN build with an INN and ESympNet
+# PNN built with an INN and ESympNet
 class PNN(nn.Module):
     def __init__(self):
         super().__init__()
@@ -57,7 +57,7 @@ class PNN(nn.Module):
             sublayers=2,
             subwidth=64,
             activation='tanh',
-            volume_preserving=True
+            volume_preserving=False
         )
 
         self.sympnet = ESympNet(
@@ -91,6 +91,14 @@ def train(model, X_train, y_train, X_val, y_val, epochs=20000, lr=1e-4):
         weight_decay=1e-4
     )
 
+    scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
+        optimizer, 
+        mode='min', 
+        factor=0.5, 
+        patience=1000, 
+        min_lr=1e-7
+    )
+
     best_val = float("inf")
 
     for ep in range(epochs):
@@ -112,6 +120,9 @@ def train(model, X_train, y_train, X_val, y_val, epochs=20000, lr=1e-4):
                 val_pred = model(X_val)
                 val_loss = F.mse_loss(val_pred, y_val).item()
 
+            scheduler.step(val_loss)
+            current_lr = optimizer.param_groups[0]["lr"]
+            
             print(f"Epoch {ep:5d} | train={loss.item():.6f} | val={val_loss:.6f}")
 
             if val_loss < best_val:
@@ -127,10 +138,10 @@ def plot_trajectory(truth, pred, name="trajectory.pdf"):
     plt.xlabel("x1")
     plt.ylabel("x2")
     plt.axis("equal")
-    plt.title("Trajectory Prediction")
+    plt.title("Configuration Space: PNN on $(v, x)$ Data")
     plt.legend()
     plt.tight_layout()
-    plt.savefig(f"{name}.pdf")
+    plt.savefig(f"{name}.png")
     plt.close()
 
 def plot_pointwise_error(truth, pred, name="pointwise_error"):
@@ -142,11 +153,11 @@ def plot_pointwise_error(truth, pred, name="pointwise_error"):
         plt.figure()
         plt.plot(t, err)
         plt.xlabel("Steps ($h = 0.1s$)")
-        plt.ylabel("position error")
-        plt.title(f"Pointwise Error ({scale} scale)")
+        plt.ylabel("Pointwise Squared Error")
+        plt.title(f"Pointwise Squared Error Over Time")
         plt.yscale(scale)
         plt.tight_layout()
-        plt.savefig(f"{name}_{scale}.pdf")
+        plt.savefig(f"{name}_{scale}.png")
         plt.close()
 
 # Finding the exact Poisson Matrix

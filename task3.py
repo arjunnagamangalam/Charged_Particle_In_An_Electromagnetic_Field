@@ -4,6 +4,7 @@ import torch
 import torch.nn as nn
 import random
 
+
 # Random seed for reproducability
 def set_seed(seed=42):
     torch.manual_seed(seed)
@@ -28,8 +29,8 @@ class LorentzPINN(nn.Module):
         self,
         width=128,
         depth=4,
-        init_m=0.8, # initialize q and m to the incorrect values to see if the network will successfully learn them
-        init_q=1.2,
+        init_m=1.2, # initialize q and m to the incorrect values to see if the network will successfully learn them
+        init_q=0.8 ,
     ):
 
         super().__init__()
@@ -134,26 +135,13 @@ def component_time_derivative(component, tau):
 
 
 # Residuals
-def physics_residual(
-    model,
-    tau_f,
-    t_scale,
-    z_mean,
-    z_std,
-):
-
+def physics_residual(model, tau_f, t_scale, z_mean, z_std,):
     z_norm = model(tau_f)
 
-    z = unnormalize_z(
-        z_norm,
-        z_mean,
-        z_std,
-    )
+    z = unnormalize_z(z_norm, z_mean, z_std,)
 
-    vx = z[:, 0:1]
-    vy = z[:, 1:2]
-    x = z[:, 2:3]
-    y = z[:, 3:4]
+    vx, vy = z[:, 0:1], z[:, 1:2]
+    x, y = z[:, 2:3],z[:, 3:4]
 
     # Split the derivatives into x and y components
     dvx_dtau = component_time_derivative(vx, tau_f)
@@ -252,6 +240,7 @@ def plot_test_rollout(test_states, pred):
     plt.plot(pred[:, 2], pred[:, 3], "r", label="RK4 rollout")
     plt.xlabel("$x_1$")
     plt.ylabel("$x_2$")
+    plt.title("Configuration Space: PINN on $(v, x)$ Data")
     plt.legend()
     plt.axis("equal")
     plt.tight_layout()
@@ -476,7 +465,8 @@ def main():
     )
 
     plt.xlabel("Steps ($h=0.1s$)")
-    plt.ylabel("Pointwise state error")
+    plt.ylabel("Pointwise Squared Error")
+    plt.title("Pointwise Squared Error Over Time")
     plt.tight_layout()
     plt.savefig("task3_pointwise_error_steps.pdf")
     plt.figure()

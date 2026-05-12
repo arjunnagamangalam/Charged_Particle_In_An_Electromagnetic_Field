@@ -59,13 +59,13 @@ def evaluate_and_plot(model, dataset):
     plt.figure(figsize=(8, 6))
     plt.plot(true_z1, true_z2, label='True Trajectory $x(t)$', color='black', linestyle='--')
     plt.plot(pred_z1, pred_z2, label='Predicted Trajectory $\\tilde{x}(t)$', color='red', alpha=0.7)
-    plt.title("Configuration Space: SympNet on $(v, x)$ Data")
+    plt.title("Configuration Space: LA-SympNet on $(v, x)$ Data")
     plt.xlabel("$x_1$")
     plt.ylabel("$x_2$")
     plt.legend()
     plt.grid(True)
     plt.gca().set_aspect('equal', adjustable='box')
-    plt.savefig('task1_trajectory_LA.pdf')
+    plt.savefig('task1_trajectory_LA.png')
     plt.close()
     
     # Error plot
@@ -74,10 +74,10 @@ def evaluate_and_plot(model, dataset):
         plt.plot(time_steps, squared_error, color='blue')
         plt.title("Pointwise Squared Error over Time")
         plt.xlabel("Steps ($h = 0.1s$)")
-        plt.ylabel("$||x(t_i) - \\tilde{x}(t_i)||^2$")
+        plt.ylabel("Pointwise Squared Error")
         plt.yscale(scale) 
         plt.grid(True, which="both", ls="--", alpha=0.5)
-        plt.savefig(f'task1_error_LA_{scale}.pdf')
+        plt.savefig(f'task1_error_LA_{scale}.png')
         plt.close()
 
 
@@ -91,7 +91,7 @@ def main():
     print("Loading Charged Particle data...")
     data = LoadData(filepath='train.txt', h=h, train_num=train_num, test_num=test_num)
 
-    net_type = 'G' # Change if needed
+    net_type = 'LA' # Change if needed
     SympLayers = 3
     SympDepth = 2                                                                   
     Glayers = 5

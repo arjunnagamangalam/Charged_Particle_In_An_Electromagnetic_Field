@@ -5,7 +5,7 @@ This repository contains physics-informed neural networks for learning charged p
 ## Models
 - PINN with learnable \(q/m\)
 - Poisson Neural Network (PNN)
-- Symplectic structure-preserving models
+- SympNet
 
 ## Features
 - Hamiltonian dynamics learning
